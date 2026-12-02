@@ -1,0 +1,56 @@
+name: Build hmod tool
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Pojarush_Test3 branch, tag or commit
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out the launcher
+        uses: actions/checkout@v4
+        with:
+          repository: WandersTest3/Pojarush_Test3
+          ref: ${{ inputs.ref }}
+          path: launcher
+
+      - name: Install Rust and the Android target
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add aarch64-linux-android
+          rustc --version
+
+      - name: Build cargo-horizon-mod for Termux (aarch64)
+        working-directory: launcher/horizon
+        run: |
+          NDK="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
+          BIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CC_aarch64_linux_android="$BIN/aarch64-linux-android24-clang"
+          export CXX_aarch64_linux_android="$BIN/aarch64-linux-android24-clang++"
+          export AR_aarch64_linux_android="$BIN/llvm-ar"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$BIN/aarch64-linux-android24-clang"
+          cargo build --release -p cargo-horizon-mod --target aarch64-linux-android
+          cp target/aarch64-linux-android/release/cargo-horizon-mod "$GITHUB_WORKSPACE/cargo-horizon-mod-aarch64"
+          "$BIN/llvm-strip" "$GITHUB_WORKSPACE/cargo-horizon-mod-aarch64"
+          ls -la "$GITHUB_WORKSPACE/cargo-horizon-mod-aarch64"
+          file "$GITHUB_WORKSPACE/cargo-horizon-mod-aarch64"
+
+      - name: Publish the release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHA="$(git -C launcher rev-parse HEAD)"
+          sha256sum cargo-horizon-mod-aarch64 > cargo-horizon-mod-aarch64.sha256
+          gh release view hmod-tool >/dev/null 2>&1 || gh release create hmod-tool --title "cargo-horizon-mod for Termux" --notes "Built from WandersTest3/Pojarush_Test3 $SHA"
+          gh release upload hmod-tool cargo-horizon-mod-aarch64 cargo-horizon-mod-aarch64.sha256 --clobber
+          gh release edit hmod-tool --notes "Built from WandersTest3/Pojarush_Test3 $SHA (aarch64, Android API 24+)"
