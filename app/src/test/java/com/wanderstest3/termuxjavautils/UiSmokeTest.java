@@ -9,6 +9,7 @@ import com.wanderstest3.termuxjavautils.job.JobManager;
 import com.wanderstest3.termuxjavautils.ui.build.BuildActivity;
 import com.wanderstest3.termuxjavautils.ui.cicd.CicdActivity;
 import com.wanderstest3.termuxjavautils.ui.decompile.DecompileActivity;
+import com.wanderstest3.termuxjavautils.ui.mods.ModActivity;
 import com.wanderstest3.termuxjavautils.ui.scripts.ScriptsActivity;
 import com.wanderstest3.termuxjavautils.ui.setup.SetupActivity;
 import com.wanderstest3.termuxjavautils.ui.termux.TermuxActivity;
@@ -50,6 +51,23 @@ public class UiSmokeTest {
     @Test
     public void scriptsOpens() {
         assertNotNull(open(ScriptsActivity.class));
+    }
+
+    @Test
+    public void modOpensAndRendersFailedJob() {
+        JobManager.Job job = new JobManager.Job();
+        job.id = "m1";
+        job.kind = JobManager.KIND_MOD;
+        job.title = "mods";
+        job.launching = false;
+        job.finished = true;
+        job.snapshot.state = JobSnapshot.State.FAILED;
+        job.snapshot.log = "##TJU_FAIL## HMOD_MODULE_REQUIRED 3\n";
+        job.diagnoses = new com.wanderstest3.termuxjavautils.build.DiagnosisEngine(null)
+                .analyze(job.snapshot.log, true);
+        JobManager.publish(job);
+        assertNotNull(open(ModActivity.class));
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
     }
 
     @Test

@@ -129,6 +129,7 @@ public final class JobPanel {
         host.onRunningChanged(running);
         progress.setVisibility(running ? View.VISIBLE : View.GONE);
         boolean dec = JobManager.KIND_DECOMPILE.equals(job.kind);
+        boolean mod = JobManager.KIND_MOD.equals(job.kind);
         if (running) {
             if (s.total > 0) {
                 progress.setIndeterminate(false);
@@ -144,8 +145,9 @@ public final class JobPanel {
         } else {
             handler.removeCallbacks(ticker);
             boolean ok = s.state == JobSnapshot.State.SUCCESS;
-            String done = dec ? "✓ Descompilação concluída" : job.isBuild ? "✓ Build concluído" : "✓ Comando concluído";
-            String failed = dec ? "✗ A descompilação falhou" : "✗ O build falhou";
+            String done = dec ? "✓ Descompilação concluída" : mod ? "✓ Mod compilado"
+                    : job.isBuild ? "✓ Build concluído" : "✓ Comando concluído";
+            String failed = dec ? "✗ A descompilação falhou" : mod ? "✗ A compilação do mod falhou" : "✗ O build falhou";
             tvStatus.setText(ok ? done : s.state == JobSnapshot.State.CANCELLED ? "⊘ Cancelado" : failed);
             tvStatus.setTextColor(act.getColor(ok ? R.color.status_success : R.color.status_failure));
             tvStep.setText(String.format(Locale.US, "Duração: %s",
@@ -157,6 +159,7 @@ public final class JobPanel {
             StringBuilder sb = new StringBuilder("Arquivos gerados:\n");
             for (String a : s.artifacts) sb.append("• ").append(a).append('\n');
             sb.append(dec ? "\nAbra o gerenciador de arquivos em Downloads para ver o resultado."
+                    : mod ? "\nNo Pojarush, abra Packs e importe o arquivo .hmod."
                     : "\nAbra o gerenciador de arquivos em Downloads para instalar.");
             tvArtifacts.setText(sb.toString());
             tvArtifacts.setVisibility(View.VISIBLE);

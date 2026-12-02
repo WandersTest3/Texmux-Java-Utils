@@ -244,7 +244,7 @@ public class BuildActivity extends BaseActivity implements JobManager.Listener {
         content.addView(btnCancel);
         content.addView(btnResume);
 
-        panel = new JobPanel(this, j -> !JobManager.KIND_DECOMPILE.equals(j.kind), "Compilar de novo",
+        panel = new JobPanel(this, j -> JobManager.KIND_BUILD.equals(j.kind) || JobManager.KIND_COMMAND.equals(j.kind), "Compilar de novo",
                 new JobPanel.Host() {
                     @Override
                     public void onRunningChanged(boolean running) {

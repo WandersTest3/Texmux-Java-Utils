@@ -331,6 +331,66 @@ public final class DiagnosisEngine {
                         "Verifique a conexão e tente \"Corrigir automaticamente\".")
                         .fix("Atualizar e instalar " + detail, "pkg update -y && pkg install -y " + detail));
                 break;
+            case "WASM_TARGET_MISSING":
+                put(new Diagnosis(code, Diagnosis.Severity.ERROR, "Falta o alvo WebAssembly do Rust",
+                        "Mods de código são compilados para wasm32-unknown-unknown.",
+                        "Toque em \"Corrigir automaticamente\" ou instale no Termux: pkg install rust-std-wasm32-unknown-unknown.")
+                        .fix("Instalar alvo WebAssembly", "pkg install -y rust-std-wasm32-unknown-unknown"));
+                break;
+            case "HMOD_TOOL_FAILED":
+                put(new Diagnosis(code, Diagnosis.Severity.ERROR, "Não consegui obter o cargo-horizon-mod",
+                        "A ferramenta que empacota os mods não foi baixada nem compilada (" + detail + ").",
+                        "Verifique a conexão e tente de novo com \"Baixar a ferramenta de novo\" marcado.",
+                        "Se continuar, o arquivo da ferramenta ainda não foi publicado em Releases do Texmux-Java-Utils (workflow Build hmod tool).",
+                        "Compilar a ferramenta no celular exige muita memória e tempo; feche outros apps."));
+                break;
+            case "HMOD_TOOL_SOURCE":
+                put(new Diagnosis(code, Diagnosis.Severity.WARNING, "Compilando a ferramenta no celular",
+                        "O binário pronto não estava disponível para este aparelho, então o app compilou o cargo-horizon-mod a partir do código-fonte.",
+                        "Isso só acontece uma vez, mas pode levar bastante tempo."));
+                break;
+            case "HMOD_TOOL_BROKEN":
+                put(new Diagnosis(code, Diagnosis.Severity.WARNING, "O binário baixado não funcionou",
+                        "Ele não executou neste aparelho; o app tentou compilar a ferramenta a partir do código-fonte."));
+                break;
+            case "HMOD_TOOL_HASH":
+                put(new Diagnosis(code, Diagnosis.Severity.WARNING, "Verificação do arquivo falhou",
+                        "O SHA-256 do binário baixado não confere; ele foi descartado.",
+                        "Tente de novo em alguns minutos."));
+                break;
+            case "HMOD_NO_MANIFEST":
+                put(new Diagnosis(code, Diagnosis.Severity.ERROR, "Nenhum mod encontrado em " + detail,
+                        "Um mod do Pojarush tem um arquivo horizon-mod.toml na pasta raiz.",
+                        "Confira se o ZIP ou o repositório é o de um mod.",
+                        "Se o mod está numa subpasta, preencha o campo \"Pasta do mod\"."));
+                break;
+            case "HMOD_MODULE_NOT_FOUND":
+                put(new Diagnosis(code, Diagnosis.Severity.ERROR, "Pasta do mod não encontrada: " + detail,
+                        "Não existe horizon-mod.toml nessa pasta do projeto.",
+                        "Use um dos caminhos listados no log, como examples/hello-command."));
+                break;
+            case "HMOD_MODULE_REQUIRED":
+                put(new Diagnosis(code, Diagnosis.Severity.ERROR, "Há " + detail + " mods neste projeto",
+                        "O app não sabe qual deles compilar.",
+                        "Preencha \"Pasta do mod\" com um dos caminhos listados no log, ou marque \"Compilar todos os mods\"."));
+                break;
+            case "HMOD_BUILD_FAILED":
+                put(new Diagnosis(code, Diagnosis.Severity.ERROR, "Falha ao compilar: " + detail,
+                        "O cargo ou o cargo-horizon-mod terminou com erro.",
+                        "Abra o log completo: as linhas error[...] mostram o arquivo e a linha.",
+                        "Erros de capability: confira o horizon-mod.toml (capabilities e experimental).",
+                        "Sem internet o cargo não baixa as dependências."));
+                break;
+            case "HMOD_CHECK_FAILED":
+                put(new Diagnosis(code, Diagnosis.Severity.WARNING, "O check reprovou o mod " + detail,
+                        "O .hmod foi gerado, mas a verificação do registro apontou problemas.",
+                        "Leia as linhas do check no log antes de publicar."));
+                break;
+            case "HMOD_TEST_FAILED":
+                put(new Diagnosis(code, Diagnosis.Severity.WARNING, "Os testes do mod falharam: " + detail,
+                        "Um script em tests/*.toml não passou.",
+                        "O .hmod foi gerado mesmo assim; veja no log o passo que falhou."));
+                break;
             case "CANCELLED":
                 put(new Diagnosis(code, Diagnosis.Severity.WARNING, "Build cancelado",
                         "Você cancelou o build.", "Toque em Compilar para tentar de novo."));

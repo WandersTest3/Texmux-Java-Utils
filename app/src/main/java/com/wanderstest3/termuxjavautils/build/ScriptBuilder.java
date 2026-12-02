@@ -46,6 +46,31 @@ public final class ScriptBuilder {
         return sb.toString();
     }
 
+    public static String hmodScript(ModRequest r, String id, String body) {
+        GitUrl g = r.fromGit ? GitUrl.parse(r.gitUrl) : null;
+        String url = g != null ? g.url : nz(r.gitUrl).trim();
+        String branch = r.branch != null && !r.branch.trim().isEmpty()
+                ? r.branch.trim() : (g != null ? g.branch : "");
+        StringBuilder sb = new StringBuilder();
+        sb.append("#!/data/data/com.termux/files/usr/bin/bash\n");
+        sb.append(var("TJU_ID", id));
+        sb.append(var("SRC_MODE", r.fromGit ? "git" : "zip"));
+        sb.append(var("ZIP_NAME", nz(r.zipName).trim()));
+        sb.append(var("GIT_URL", url));
+        sb.append(var("GIT_BRANCH", branch));
+        sb.append(var("MODULE", nz(r.module).trim()));
+        sb.append(var("BUILD_ALL", r.buildAll ? "1" : "0"));
+        sb.append(var("HM_DEBUG", r.debug ? "1" : "0"));
+        sb.append(var("HM_CHECK", r.check ? "1" : "0"));
+        sb.append(var("HM_TEST", r.test ? "1" : "0"));
+        sb.append(var("TOOL_REFRESH", r.refreshTool ? "1" : "0"));
+        sb.append(var("DOWNLOAD_DIR", orDefault(r.downloadDir, "/storage/emulated/0/Download")));
+        sb.append(var("OUT_DIR", orDefault(r.outputDir, "/storage/emulated/0/Download")));
+        sb.append(var("WORK_BASE", orDefault(r.workDir, "$HOME/projects/tju-mods")));
+        sb.append(body);
+        return sb.toString();
+    }
+
     public static String decompileScript(DecompileRequest r, String id, String body) {
         StringBuilder sb = new StringBuilder();
         sb.append("#!/data/data/com.termux/files/usr/bin/bash\n");

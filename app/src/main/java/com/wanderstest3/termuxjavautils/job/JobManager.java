@@ -13,6 +13,7 @@ public final class JobManager {
     public static final String KIND_BUILD = "build";
     public static final String KIND_COMMAND = "command";
     public static final String KIND_DECOMPILE = "decompile";
+    public static final String KIND_MOD = "mod";
 
     public static final class Job {
         public String id = "";

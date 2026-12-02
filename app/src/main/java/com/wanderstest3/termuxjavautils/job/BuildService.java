@@ -21,6 +21,7 @@ import com.wanderstest3.termuxjavautils.build.ScriptBuilder;
 import com.wanderstest3.termuxjavautils.termux.TermuxBridge;
 import com.wanderstest3.termuxjavautils.ui.build.BuildActivity;
 import com.wanderstest3.termuxjavautils.ui.decompile.DecompileActivity;
+import com.wanderstest3.termuxjavautils.ui.mods.ModActivity;
 
 public class BuildService extends Service {
 
@@ -247,7 +248,8 @@ public class BuildService extends Service {
     }
 
     private PendingIntent openIntent(String kind) {
-        Class<?> target = JobManager.KIND_DECOMPILE.equals(kind) ? DecompileActivity.class : BuildActivity.class;
+        Class<?> target = JobManager.KIND_DECOMPILE.equals(kind) ? DecompileActivity.class
+                : JobManager.KIND_MOD.equals(kind) ? ModActivity.class : BuildActivity.class;
         Intent i = new Intent(this, target);
         i.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         return PendingIntent.getActivity(this, 0, i,
@@ -260,6 +262,7 @@ public class BuildService extends Service {
 
     private Notification buildProgressNotification(String kind, String text, int step, int total) {
         String head = JobManager.KIND_DECOMPILE.equals(kind) ? "Descompilando…"
+                : JobManager.KIND_MOD.equals(kind) ? "Compilando mod…"
                 : JobManager.KIND_COMMAND.equals(kind) ? "Executando no Termux…" : "Compilando…";
         NotificationCompat.Builder b = new NotificationCompat.Builder(this, CHANNEL_PROGRESS)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
@@ -288,6 +291,7 @@ public class BuildService extends Service {
         String text;
         if (snap.state == JobSnapshot.State.SUCCESS) {
             title = JobManager.KIND_DECOMPILE.equals(job.kind) ? "✓ Descompilação concluída"
+                    : JobManager.KIND_MOD.equals(job.kind) ? "✓ Mod compilado"
                     : job.isBuild ? "✓ Build concluído" : "✓ Comando concluído";
             if (!snap.artifacts.isEmpty()) {
                 String first = snap.artifacts.get(0);
@@ -299,8 +303,9 @@ public class BuildService extends Service {
             }
         } else {
             boolean dec = JobManager.KIND_DECOMPILE.equals(job.kind);
-            title = snap.state == JobSnapshot.State.CANCELLED ? (dec ? "Cancelado" : "Build cancelado")
-                    : (dec ? "✗ A descompilação falhou" : "✗ Build falhou");
+            boolean mod = JobManager.KIND_MOD.equals(job.kind);
+            title = snap.state == JobSnapshot.State.CANCELLED ? (dec || mod ? "Cancelado" : "Build cancelado")
+                    : (dec ? "✗ A descompilação falhou" : mod ? "✗ A compilação do mod falhou" : "✗ Build falhou");
             Diagnosis first = null;
             for (Diagnosis d : job.diagnoses) {
                 if (d.severity == Diagnosis.Severity.ERROR) { first = d; break; }

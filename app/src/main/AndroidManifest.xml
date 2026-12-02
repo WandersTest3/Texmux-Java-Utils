@@ -33,6 +33,8 @@
 
         <activity android:name=".ui.build.BuildActivity" android:exported="false"
             android:launchMode="singleTop" />
+        <activity android:name=".ui.mods.ModActivity" android:exported="false"
+            android:launchMode="singleTop" />
         <activity android:name=".ui.decompile.DecompileActivity" android:exported="false"
             android:launchMode="singleTop" />
         <activity android:name=".ui.decompile.ImportActivity" android:exported="true"

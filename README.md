@@ -34,6 +34,9 @@ Escolha um APK, JAR (inclusive mods), AAR, DEX ou ZIP e o app roda no Termux, em
 - **Assemblies .NET (Xamarin/Mono)**: para apps em C# (ex.: Survivalcraft), o jadx só mostra o lançador Java. Este modo extrai as DLLs do APK (e dos splits, se for pacote), inclusive dos formatos `assemblies.blob` e `libassemblies*.so`, descomprime as DLLs comprimidas e nomeia cada uma pelo nome do assembly. Se o Termux tiver `dotnet` e `ilspycmd`, também gera o C# das DLLs que não são do framework; sem eles, salva só as DLLs (abra-as no ILSpy). Apps Unity IL2CPP não trazem o C# original.
 O app instala o que faltar (`pkg install jadx apktool dex2jar zip`) e salva `<nome>-decompilado.zip` (ou uma pasta) em Downloads, com uma cópia em `~/decompiled`. Use apenas em arquivos que você tem direito de analisar.
 
+## Compilar mods do Pojarush
+Compila arquivos `.hmod` (mods de código em Rust/WebAssembly ou de conteúdo) a partir de um repositório (como `Pojarush_Test3-Mods`) ou de um ZIP. No Termux o app instala `rust` e o alvo `wasm32-unknown-unknown`, baixa a ferramenta `cargo-horizon-mod` (release `hmod-tool` deste repositório, gerada pelo workflow *Build hmod tool*; se não houver binário, compila a ferramenta no celular) e roda `build`, `check` e `test`. Escolha a pasta do mod (ex.: `examples/hello-command`) ou marque para compilar todos. O `.hmod` vai para Downloads; depois importe em *Packs* no Pojarush ou envie na página Upload do site de mods.
+
 ## Preparar Termux (uma vez)
 
 1. Instale o Termux pela F-Droid ou pelo GitHub.

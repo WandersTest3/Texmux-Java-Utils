@@ -11,6 +11,7 @@ import com.wanderstest3.termuxjavautils.ui.cicd.CicdActivity;
 import com.wanderstest3.termuxjavautils.ui.common.BaseActivity;
 import com.wanderstest3.termuxjavautils.ui.common.Ui;
 import com.wanderstest3.termuxjavautils.ui.decompile.DecompileActivity;
+import com.wanderstest3.termuxjavautils.ui.mods.ModActivity;
 import com.wanderstest3.termuxjavautils.ui.scripts.ScriptsActivity;
 import com.wanderstest3.termuxjavautils.ui.setup.SetupActivity;
 import com.wanderstest3.termuxjavautils.ui.termux.TermuxActivity;
@@ -41,6 +42,9 @@ public class MainActivity extends BaseActivity {
         addCard("Compilar projeto",
                 "O principal. Escolha um ZIP em Downloads ou cole o link do repositório. O app baixa, compila no Termux em segundo plano, copia o APK/JAR para Downloads e, se falhar, diz exatamente por quê.",
                 "Compilar", BuildActivity.class, true);
+        addCard("Compilar mods do Pojarush",
+                "Gera arquivos .hmod (mods do launcher Pojarush) a partir de um repositório ou ZIP. Instala o Rust e a ferramenta no Termux, compila, verifica e roda os testes.",
+                "Compilar mod", ModActivity.class, false);
         addCard("Descompilar",
                 "Abre APK, JAR (mods), AAR, DEX ou ZIP e gera o código Java ou Smali para você ler. Escolha o arquivo na memória do celular; o app instala jadx/apktool no Termux se precisar.",
                 "Descompilar", DecompileActivity.class, false);

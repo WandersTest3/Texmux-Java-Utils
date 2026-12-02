@@ -12,6 +12,7 @@ public final class Prefs {
     public static final String KEY_SEEDED = "profiles_seeded";
     public static final String KEY_CICD = "cicd_form";
     public static final String KEY_DECOMPILE = "decompile_form";
+    public static final String KEY_MODS = "mods_form";
 
     private Prefs() {}
 
