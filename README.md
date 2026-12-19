@@ -1,70 +1,70 @@
 # Termux Java Utils
 
-App Android para compilar apps Android (APK) e mods Java (JAR) direto do celular, usando o Termux, sem precisar de PC.
+Android app to compile Android apps (APK) and Java mods (JAR) directly from your phone, using Termux, without needing a PC.
 
-## Compilar projeto (principal)
+## Compile project (main)
 
-1. Escolha a origem do código:
-   - **ZIP em Downloads**: digite o nome do arquivo (ou use *Listar ZIPs*).
-   - **Link do repositório**: cole o link do GitHub; o app baixa o código sozinho. Repositórios privados usam o token salvo em *GitHub Actions*.
-2. Escolha o que gerar (Automático, APK Release, APK Debug ou JAR) e, se precisar, o módulo e os arquivos de assinatura.
-3. Toque em **Compilar agora**. O build roda em segundo plano dentro do Termux, mostra etapas e log ao vivo e avisa por notificação quando termina. O APK/JAR é copiado para a pasta Downloads.
+1. Choose the source of the code:
+   - **ZIP in Downloads**: type the file name (or use *List ZIPs*).
+   - **Repository link**: paste the GitHub link; the app downloads the code by itself. Private repositories use the token saved in *GitHub Actions*.
+2. Choose what to generate (Automatic, APK Release, APK Debug or JAR) and, if needed, the module and the signing files.
+3. Tap **Build now**. The build runs in the background inside Termux, shows steps and live log, and notifies you when it finishes. The APK/JAR is copied to the Downloads folder.
 
-O app detecta sozinho a raiz do projeto, o módulo Android (`com.android.application`), a tarefa Gradle e se é um app ou um mod.
+The app detects by itself the project root, the Android module (`com.android.application`), the Gradle task and whether it is an app or a mod.
 
-### Escolher arquivos
-Em vez de digitar nomes, use os botões **Escolher ZIP no celular** e **Escolher ZIP de assinatura no celular**. Arquivos que já estão na memória interna são usados no lugar; os de outros apps (Drive, etc.) são copiados para `Downloads/TermuxJavaUtils`, de onde o Termux os lê. Também dá para compartilhar ou abrir um APK/JAR/ZIP com o Termux Java Utils em qualquer gerenciador de arquivos.
+### Choosing files
+Instead of typing names, use the **Choose ZIP on the phone** and **Choose signing ZIP on the phone** buttons. Files that are already in internal storage are used in place; those from other apps (Drive, etc.) are copied to `Downloads/TermuxJavaUtils`, where Termux reads them. You can also share or open an APK/JAR/ZIP with Termux Java Utils from any file manager.
 
-### Quando falha
-O app lê o log e explica o motivo com passos de correção, e oferece correção automática quando possível. Exemplos reconhecidos: Java ausente ou versão errada, `unzip`/`git` faltando, sem permissão de Downloads, ZIP não encontrado ou corrompido, Gradle Wrapper ausente, SDK/plataforma/build-tools ausentes, licenças não aceitas, aapt2 incompatível, falta de memória, rede, dependência/plugin não encontrado, senha de keystore errada e erros de compilação (arquivo:linha).
+### When it fails
+The app reads the log and explains the reason with correction steps, and offers automatic correction when possible. Recognized examples: missing Java or wrong version, missing `unzip`/`git`, no permission for Downloads, ZIP not found or corrupted, missing Gradle Wrapper, missing SDK/platform/build-tools, licenses not accepted, incompatible aapt2, lack of memory, network, dependency/plugin not found, wrong keystore password and compilation errors (file:line).
 
-### Assinatura automática
-Coloque em Downloads um ZIP com o nome do projeto + `assinatura` (ex.: `Pojarush_Test3-assinatura.zip`) contendo a keystore (`.jks`/`.keystore`) e os arquivos `.store_password.txt`, `.key_password.txt` e `.key_alias.txt`. Ao compilar, o app encontra o ZIP sozinho (ou use o campo *ZIP de assinatura*), copia os arquivos para o projeto e guarda as chaves em `~/.tju/keys/<projeto>` no Termux; nos próximos builds, inclusive por link de repositório, elas são reutilizadas sem o ZIP. Com keystore presente, o modo Automático gera Release.
+### Automatic signing
+Put in Downloads a ZIP named with the project name + `assinatura` (e.g. `Pojarush_Test3-assinatura.zip`) containing the keystore (`.jks`/`.keystore`) and the files `.store_password.txt`, `.key_password.txt` and `.key_alias.txt`. When compiling, the app finds the ZIP by itself (or use the *signing ZIP* field), copies the files to the project and stores the keys in `~/.tju/keys/<project>` in Termux; in the next builds, including by repository link, they are reused without the ZIP. With a keystore present, Automatic mode generates a Release.
 
-O `gradlew` é executado com `sh ./gradlew`, então não depende de `/usr/bin/env` (inexistente no Termux).
+The `gradlew` is run with `sh ./gradlew`, so it does not depend on `/usr/bin/env` (which does not exist in Termux).
 
-### Perfis
-Salve as configurações de um projeto para compilar com um toque. Há um perfil de exemplo (`Pojarush_Test3`) que você pode editar ou excluir.
+### Profiles
+Save a project's settings to compile with a single tap. There is an example profile (`Pojarush_Test3`) that you can edit or delete.
 
-## Descompilar
-Escolha um APK, JAR (inclusive mods), AAR, DEX ou ZIP e o app roda no Termux, em segundo plano:
-- **Java (jadx)** para qualquer formato; **Smali + recursos (apktool)** e **Java + Smali** só para APK;
-- **Converter para JAR (dex2jar)** para APK/DEX; **Só extrair** o conteúdo.
-- **Pacotes APKM, XAPK e APKS**: o app extrai o pacote, escolhe o `base.apk` (pelo `manifest.json` do XAPK ou pelo nome) e aplica o modo escolhido sobre ele. Em "Só extrair" o pacote inteiro é aberto.
-- **Assemblies .NET (Xamarin/Mono)**: para apps em C# (ex.: Survivalcraft), o jadx só mostra o lançador Java. Este modo extrai as DLLs do APK (e dos splits, se for pacote), inclusive dos formatos `assemblies.blob` e `libassemblies*.so`, descomprime as DLLs comprimidas e nomeia cada uma pelo nome do assembly. Se o Termux tiver `dotnet` e `ilspycmd`, também gera o C# das DLLs que não são do framework; sem eles, salva só as DLLs (abra-as no ILSpy). Apps Unity IL2CPP não trazem o C# original.
-O app instala o que faltar (`pkg install jadx apktool dex2jar zip`) e salva `<nome>-decompilado.zip` (ou uma pasta) em Downloads, com uma cópia em `~/decompiled`. Use apenas em arquivos que você tem direito de analisar.
+## Decompile
+Choose an APK, JAR (including mods), AAR, DEX or ZIP and the app runs in Termux, in the background:
+- **Java (jadx)** for any format; **Smali + resources (apktool)** and **Java + Smali** only for APK;
+- **Convert to JAR (dex2jar)** for APK/DEX; **Extract only** the contents.
+- **APKM, XAPK and APKS packages**: the app extracts the package, chooses the `base.apk` (from the `manifest.json` of the XAPK or by name) and applies the chosen mode to it. In "Extract only" the whole package is opened.
+- **.NET assemblies (Xamarin/Mono)**: for apps written in C# (e.g. Survivalcraft), jadx only shows the Java launcher. This mode extracts the DLLs from the APK (and from the splits, if it is a package), including from the `assemblies.blob` and `libassemblies*.so` formats, decompresses the compressed DLLs and names each one by its assembly name. If Termux has `dotnet` and `ilspycmd`, it also generates the C# of the DLLs that are not from the framework; without them, it saves only the DLLs (open them in ILSpy). Unity IL2CPP apps do not include the original C#.
+The app installs what is missing (`pkg install jadx apktool dex2jar zip`) and saves `<name>-decompiled.zip` (or a folder) to Downloads, with a copy in `~/decompiled`. Use it only on files you have the right to analyze.
 
-## Compilar mods do Pojarush
-Compila arquivos `.hmod` (mods de código em Rust/WebAssembly ou de conteúdo) a partir de um repositório (como `Pojarush_Test3-Mods`) ou de um ZIP. No Termux o app instala `rust` e o alvo `wasm32-unknown-unknown`, baixa a ferramenta `cargo-horizon-mod` (release `hmod-tool` deste repositório, gerada pelo workflow *Build hmod tool*; se não houver binário, compila a ferramenta no celular) e roda `build`, `check` e `test`. Escolha a pasta do mod (ex.: `examples/hello-command`) ou marque para compilar todos. O `.hmod` vai para Downloads; depois importe em *Packs* no Pojarush ou envie na página Upload do site de mods.
+## Compile Pojarush mods
+Compiles `.hmod` files (code mods in Rust/WebAssembly or content mods) from a repository (such as `Pojarush_Test3-Mods`) or from a ZIP. In Termux the app installs `rust` and the `wasm32-unknown-unknown` target, downloads the `cargo-horizon-mod` tool (the `hmod-tool` release of this repository, generated by the *Build hmod tool* workflow; if there is no binary, it compiles the tool on the phone) and runs `build`, `check` and `test`. Choose the mod folder (e.g. `examples/hello-command`) or check the option to compile all. The `.hmod` goes to Downloads; then import it in *Packs* in Pojarush or upload it on the mod site's Upload page.
 
-## Preparar Termux (uma vez)
+## Prepare Termux (once)
 
-1. Instale o Termux pela F-Droid ou pelo GitHub.
-2. Cole no Termux o comando de configuração copiado pelo app (ativa `allow-external-apps`).
-3. Conceda a permissão *Executar comandos no Termux* ao app.
-4. Toque em **Verificar ambiente** e depois em **Instalar o que falta**.
+1. Install Termux from F-Droid or GitHub.
+2. Paste into Termux the setup command copied by the app (it enables `allow-external-apps`).
+3. Grant the *Run commands in Termux* permission to the app.
+4. Tap **Check environment** and then **Install what is missing**.
 
-O Android SDK (pasta com `platforms` e `build-tools`, padrão `$HOME/android-sdk`) precisa existir no Termux para compilar apps Android.
+The Android SDK (folder with `platforms` and `build-tools`, default `$HOME/android-sdk`) must exist in Termux to compile Android apps.
 
-## Outras telas
+## Other screens
 
-- **GitHub Actions**: dispara um workflow, mostra o status e baixa o artefato para Downloads.
-- **Comandos no Termux**: roda um comando Gradle com a sessão visível.
-- **Gerador de scripts**: gera scripts de build para copiar ou enviar ao Termux.
+- **GitHub Actions**: triggers a workflow, shows the status and downloads the artifact to Downloads.
+- **Commands in Termux**: runs a Gradle command with the session visible.
+- **Script generator**: generates build scripts to copy or send to Termux.
 
-## Build do app
+## Build the app
 
 ```bash
 ./gradlew assembleDebug
 ./gradlew testDebugUnitTest
 ```
 
-Requer JDK 17 e Android SDK (compileSdk 34).
+Requires JDK 17 and Android SDK (compileSdk 34).
 
-## Notas
+## Notes
 
-Não adicione `androidx.lifecycle:*` 2.8.x como dependência direta: sem o plugin Kotlin, o Gradle resolve a variante JVM (`-desktop`) e o `ReportFragment` fica fora do APK, causando `NoClassDefFoundError` em `androidx.startup.InitializationProvider`.
+Do not add `androidx.lifecycle:*` 2.8.x as a direct dependency: without the Kotlin plugin, Gradle resolves the JVM variant (`-desktop`) and `ReportFragment` ends up outside the APK, causing `NoClassDefFoundError` in `androidx.startup.InitializationProvider`.
 
-## Licença
+## License
 
-MIT — veja [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).
